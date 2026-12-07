@@ -45,6 +45,12 @@ defmodule StackBridgeWeb.WorkspaceLiveTest do
     view |> element("button[phx-value-tab=gaps]") |> render_click()
     view |> form("#gap-form", gap: %{id: "", custom: "Telemetry practice"}) |> render_submit()
     assert render(view) =~ "Telemetry practice"
+    custom_html = view |> element(".gap-row", "Telemetry practice") |> render()
+    [_, custom_id] = Regex.run(~r/phx-value-id="(custom-[^"]+)"/, custom_html)
+    view |> element("button[phx-value-id='#{custom_id}']") |> render_click()
+    refute has_element?(view, ".gap-row", "Telemetry practice")
+    view |> element("button[phx-click=restore_gaps]") |> render_click()
+    assert has_element?(view, ".gap-row", "Telemetry practice")
     view |> element("button[phx-click=exclude_gap][phx-value-id=ext-ecto]") |> render_click()
     assert render(view) =~ "1 skills excluded"
     view |> element("button[phx-click=restore_gaps]") |> render_click()

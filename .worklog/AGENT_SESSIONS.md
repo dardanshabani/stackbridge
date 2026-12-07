@@ -20,3 +20,4 @@ No client code or client data is used. Example profiles are fictional.
 - Added native/Docker setup, CI, submission draft, timed demo, and an Elixir explanation guide.
 - Participant requested help creating API access. Agent supplied official billing/key guidance and a hidden key prompt; no live paid call has been made.
 - Participant explicitly approved publishing the project and history to their public StackBridge repository. Local profiles and credentials are excluded.
+- Published the repository with its original commits. During final review, fixed custom-gap restoration so restoring exclusions also restores custom skills, and extended the LiveView test to cover it.

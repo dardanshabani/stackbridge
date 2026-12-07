@@ -19,13 +19,13 @@ Built in Elixir and Phoenix LiveView, with a pure planning context and a supervi
 Elixir / Phoenix LiveView (Far tier)
 
 ## Repository link
-Pending publication to the participant's own public repository. Preserve the existing Git history.
+https://github.com/dardanshabani/stackbridge — published with the existing Git history.
 
 ## Demo video
 Pending recording and upload. Must show all five core capabilities, including a real live-AI response and provider failure behavior.
 
 ## Before submitting
-- Publish the repository with its current unsquashed history.
+- Repository published; preserve the current unsquashed history.
 - Test a real live-AI response using an environment-supplied key.
 - Record and host the screen recording (maximum 3 minutes).
 - Review agent records; this repo includes a sanitized work summary, not a raw Codex session export. Add a sanitized raw export if available.

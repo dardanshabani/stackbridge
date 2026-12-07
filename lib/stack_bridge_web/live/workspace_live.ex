@@ -134,8 +134,7 @@ defmodule StackBridgeWeb.WorkspaceLive do
     if Enum.any?(socket.assigns.plan, &(&1.id == id)) do
       {profile, summary} =
         Planner.replan(profile, %{
-          "excluded" => Enum.uniq([id | profile["excluded"]]),
-          "extra" => Enum.reject(profile["extra"], &(&1["id"] == id))
+          "excluded" => Enum.uniq([id | profile["excluded"]])
         })
 
       {:noreply, save(socket, profile, "Skill excluded by you. " <> summary)}
