@@ -1,0 +1,21 @@
+name: Elixir checks
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: '27.3'
+          elixir-version: '1.18.4'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            deps
+            _build
+          key: ${{ runner.os }}-beam-${{ hashFiles('mix.lock') }}
+      - run: mix setup
+      - run: mix format --check-formatted
+      - run: mix compile --warnings-as-errors
+      - run: mix test

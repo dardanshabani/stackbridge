@@ -1,0 +1,7 @@
+.git
+_build
+deps
+data
+.env*
+work
+priv/static/assets/vendor
