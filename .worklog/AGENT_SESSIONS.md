@@ -10,3 +10,13 @@ This is a curated summary, not a raw Codex session export. No raw session export
 - Architecture: LiveView UI, pure prerequisite planner, local persistence, optional LLM suggestions with validation and review.
 
 No client code or client data is used. Example profiles are fictional.
+
+## December 7 — implementation and validation
+- Built graph-derived prerequisite paths, proficiency-based gaps, evidence completion, revision summaries, and durable browser-specific profiles.
+- Implemented an asynchronous OpenAI coach with schema/ID validation, explicit user application, stale-profile response rejection, and labeled fallback modes.
+- Created the LiveView interface and copied locked Phoenix browser libraries without a Node build.
+- Ran ExUnit/LiveView tests: 18 passed. Fixed ambiguous test button selectors and normalized template formatting.
+- Checked browser profile saving, step completion, goal changes, taxonomy labels, simulated provider failure, and reload durability.
+- Added native/Docker setup, CI, submission draft, timed demo, and an Elixir explanation guide.
+- Participant requested help creating API access. Agent supplied official billing/key guidance and a hidden key prompt; no live paid call has been made.
+- Participant explicitly approved publishing the project and history to their public StackBridge repository. Local profiles and credentials are excluded.

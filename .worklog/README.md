@@ -23,7 +23,7 @@ Decisions are recorded with implementation and linked through `Decision: Dn` com
 - **Why:** One language owns interaction and domain logic; accepts server-connected UI as a trade-off.
 - **Agent's role:** Agent inspected the starter and local tools, proposed Elixir; participant approved the stack and implementation.
 - **Commits:** See `git log --grep="Decision: D1" --oneline`.
-- **Looking back:** Review after the working demo.
+- **Looking back:** The browser flow works with no Node or database install; the single-stack choice reduced setup.
 
 ### D2. Pure graph planner with local durable storage
 - **When:** day 4, December 7
@@ -34,4 +34,31 @@ Decisions are recorded with implementation and linked through `Decision: Dn` com
 - **Why:** Predictable behavior during provider failure; no database installation. This is a local demo, not a multi-node production service.
 - **Agent's role:** Agent identified missing Elixir taxonomy nodes and designed stable skill IDs to preserve progress.
 - **Commits:** See `git log --grep="Decision: D2" --oneline`.
-- **Looking back:** Review after persistence and replanning tests.
+- **Looking back:** Tests verify serialized writes, restart durability, graph ordering, and preserved completion. A shared deployment would need a database and authentication.
+
+### D3. Bounded, asynchronous coach suggestions
+- **When:** day 4, December 7
+- **Area:** agent feature and failure recovery
+- **Context:** AI should personalize exercises without corrupting the graph or blocking progress.
+- **Options considered:** Free-form autonomous plan replacement; validated suggestions reviewed by the learner.
+- **Choice:** An asynchronous OpenAI call returns advice, a next exercise, and at most five catalog skill IDs. Validate the shape and IDs; require an explicit apply action. Discard responses when the profile changes during the request.
+- **Why:** The LLM adds contextual practice while the graph remains reliable. Offline, missing-key, malformed-output, and provider-failure states are clearly labeled.
+- **Agent's role:** Agent implemented the adapter, validation, fallback, UI, and provider failure tests. Participant supplied additional judging-environment context.
+- **Commits:** See `git log --grep="Decision: D3" --oneline`.
+- **Looking back:** Offline and failure behavior work in the browser. A live paid-provider call is still pending a participant-supplied key.
+
+### D4. Reproducible setup and evidence-led demo
+- **When:** day 4, December 7
+- **Area:** verification and delivery
+- **Context:** Judges run on an isolated machine and need a short demo of all five capabilities.
+- **Options considered:** Assume local tooling; document native setup and provide a container path.
+- **Choice:** Lock dependencies, copy JS from installed Phoenix packages, include CI, clean setup instructions, and a timed demo script.
+- **Why:** Avoids relying on the development machine. Container execution still needs separate verification because Docker is not running locally.
+- **Agent's role:** Agent ran domain and LiveView tests and manually checked profile saving, completion, replanning, reload durability, and simulated provider failure in the browser.
+- **Commits:** See `git log --grep="Decision: D4" --oneline`.
+- **Looking back:** Record final test results in docs/VALIDATION.md. Do not present an untested live call or container run as verified.
+
+## Anything else
+- Hours and proficiency are estimates and self-assessments, not proof of mastery.
+- Starter parent relationships are treated as learning prerequisites; that is a deliberately simplified taxonomy model.
+- Local demo only: no account recovery, cross-device sync, or concurrent-edit conflict resolution.

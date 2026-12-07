@@ -11,7 +11,8 @@ defmodule StackBridge.Application do
       StackBridgeWeb.Telemetry,
       {DNSCluster, query: Application.get_env(:stack_bridge, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: StackBridge.PubSub},
-      {StackBridge.Store, path: Application.get_env(:stack_bridge, :data_path, "data/profiles.json")},
+      {StackBridge.Store,
+       path: Application.get_env(:stack_bridge, :data_path, "data/profiles.json")},
       # Start a worker by calling: StackBridge.Worker.start_link(arg)
       # {StackBridge.Worker, arg},
       # Start to serve requests, typically the last entry

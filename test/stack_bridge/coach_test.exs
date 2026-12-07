@@ -1,0 +1,55 @@
+defmodule StackBridge.CoachTest do
+  use ExUnit.Case, async: true
+  alias StackBridge.{Coach, Planner}
+
+  test "valid provider response is bounded to catalog IDs" do
+    result =
+      Coach.advise(Planner.new_profile(), "Short sessions", "live",
+        transport: fn messages ->
+          assert Enum.at(messages, 1).content =~ "Short sessions"
+          refute Enum.at(messages, 1).content =~ "Alex"
+
+          {:ok,
+           Jason.encode!(%{
+             summary: "Practice with small examples",
+             add_skill_ids: ["92"],
+             next_exercise: "Write and verify a SELECT query."
+           })}
+        end
+      )
+
+    assert result.mode == :live
+    assert result.ids == ["92"]
+  end
+
+  test "malformed, hallucinated, oversized, and failed responses fall back without modifying profile" do
+    profile = Planner.new_profile()
+
+    responses = [
+      "not json",
+      Jason.encode!(%{summary: "Hi", add_skill_ids: ["invented"], next_exercise: "Try it"}),
+      String.duplicate("a", 20_001)
+    ]
+
+    for response <- responses do
+      result = Coach.advise(profile, "help", "live", transport: fn _ -> {:ok, response} end)
+      assert result.mode == :offline
+      assert result.ids == []
+      assert result.status =~ "invalid"
+    end
+
+    assert Coach.advise(profile, "help", "live", transport: fn _ -> {:error, :timeout} end).mode ==
+             :offline
+
+    assert Coach.advise(profile, "help", "live", transport: fn _ -> raise "provider failure" end).mode ==
+             :offline
+
+    assert profile == Planner.new_profile()
+  end
+
+  test "offline and failure simulation are explicitly labeled" do
+    profile = Planner.new_profile()
+    assert Coach.advise(profile, "help", "offline").status =~ "No LLM was called"
+    assert Coach.advise(profile, "help", "failure").status =~ "Simulated provider failure"
+  end
+end

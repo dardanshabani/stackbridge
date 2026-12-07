@@ -1,0 +1,451 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="/" class="brand"><span class="brand-mark">s↗</span>stackbridge.</a>
+    <div class="workspace-label">YOUR LEARNING WORKSPACE</div>
+    <nav aria-label="Workspace">
+      <button
+        phx-click="tab"
+        phx-value-tab="path"
+        class={if @tab == "path", do: "nav-item active", else: "nav-item"}
+      >
+        <span>⌁</span> My learning path <small>{length(@plan)}</small>
+      </button>
+      <button
+        phx-click="tab"
+        phx-value-tab="profile"
+        class={if @tab == "profile", do: "nav-item active", else: "nav-item"}
+      >
+        <span>◎</span> Skill profile
+      </button>
+      <button
+        phx-click="tab"
+        phx-value-tab="gaps"
+        class={if @tab == "gaps", do: "nav-item active", else: "nav-item"}
+      >
+        <span>◈</span> Gap analysis
+      </button>
+    </nav>
+    <div class="sidebar-note">
+      <span class="tiny-label">A LITTLE EVERY DAY</span>
+      <p>You don’t need to know everything.<br />Just your next step.</p>
+      <div class="mini-path">● ┄┄ ● ┄┄ ○</div>
+    </div>
+    <div class="sidebar-bottom">
+      <span class="avatar">{String.first(@profile["name"]) |> String.upcase()}</span>
+      <div><strong>{@profile["name"]}</strong><small>Going beyond my stack</small></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <span class="muted">Workspace</span><span class="slash">/</span>{%{
+          "path" => "My learning path",
+          "profile" => "Skill profile",
+          "gaps" => "Gap analysis"
+        }[@tab]}
+      </div>
+      <span class="local-badge">● Saved on this device</span>
+    </header>
+    <div class="page-content">
+      <div :if={@notice} class="notice" role="status">✓ {@notice}</div>
+      <div :if={@error} class="error" role="alert">{@error}</div>
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow">SMALL STEPS. NEW POSSIBILITIES.</div>
+          <h1>
+            {if @tab == "profile",
+              do: "Start with what you know.",
+              else:
+                if(@tab == "gaps",
+                  do: "Find your next possibility.",
+                  else: "Your next chapter starts here."
+                )}
+          </h1>
+          <p>Turn the skills you have into the skills you need.</p>
+        </div>
+        <span class="edition">GO BEYOND<br /><b>YOUR STACK ↗</b></span>
+      </section>
+      <section class="goal-banner">
+        <div class="goal-content">
+          <span class="pill">{@goal.kind} goal</span>
+          <h2>{@goal.name}</h2>
+          <p>A clear route from where you are to what you want to build.</p>
+          <button class="text-button" phx-click="tab" phx-value-tab="profile">
+            Edit your goal ↗
+          </button>
+        </div>
+        <div class="bridge-art" aria-hidden="true">
+          <div class="art-orbit"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-line"></div>
+          <span class="art-node n1">✓</span><span class="art-node n2">&#123; &#125;</span><span class="art-node n3">↗</span><small>ONE STEP FURTHER</small>
+        </div>
+      </section>
+      <div class="stats-row">
+        <div class="stat">
+          <span>YOUR FOUNDATION</span>
+          <div>
+            <strong>{length(@profile["skills"])}</strong><small>skills in your profile</small>
+          </div>
+        </div>
+        <div class="stat">
+          <span>THE WAY FORWARD</span>
+          <div>
+            <strong>{Enum.count(@plan, &(not &1.done))}</strong><small>steps to your goal</small>
+          </div>
+        </div>
+        <div class="stat">
+          <span>AT YOUR PACE</span>
+          <div>
+            <strong>{@remaining}<em>h</em></strong><small>~{@weeks} weeks · {@profile["weekly_hours"]}h / week</small>
+          </div>
+        </div>
+      </div>
+      <div class="content-grid">
+        <div class="primary-column">
+          <section :if={@tab == "path"} class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>
+                  Your learning path <span class="count-badge">v{@profile["revision"]}</span>
+                </h2>
+                <p>Built around your gaps. Ordered by prerequisites.</p>
+              </div>
+              <span class="progress-number">{@progress}%</span>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-valuenow={@progress}
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-label="Learning path progress"
+            >
+              <div style={"width: #{@progress}%"}></div>
+            </div>
+            <p :if={@plan == []} class="empty-state">
+              You already meet the working level for this goal. Choose a new goal or add a skill to keep growing.
+            </p>
+            <div class="step-list">
+              <article
+                :for={{step, index} <- Enum.with_index(@plan, 1)}
+                id={"step-#{step.id}"}
+                class={["step", step.done && "done", @next && step.id == @next.id && "current"]}
+              >
+                <div class="step-number">
+                  {if step.done, do: "✓", else: String.pad_leading(to_string(index), 2, "0")}
+                </div>
+                <div class="step-body">
+                  <div class="step-top">
+                    <h3>{step.name}</h3>
+                    <span class="step-status">
+                      {cond do
+                        step.done -> "Complete"
+                        @next && step.id == @next.id -> "Up next"
+                        true -> "Upcoming"
+                      end}
+                    </span>
+                  </div>
+                  <p>{step.title}</p>
+                  <div class="step-meta">
+                    <span>◷ {step.hours} hours</span><span>{level_name(step.level)} → Working</span><span>{step.source}</span>
+                  </div>
+                  <details
+                    :if={not step.done and (@next == nil or step.id != @next.id)}
+                    class="step-details"
+                  >
+                    <summary>Preview this step</summary>
+                    <p>{step.task}</p>
+                    <p>Done when: {step.evidence}</p>
+                  </details>
+                  <div :if={@next && step.id == @next.id} class="next-step">
+                    <p>{step.task}</p>
+                    <div class="criteria"><span>WHAT DONE LOOKS LIKE</span>{step.evidence}</div>
+                    <a
+                      :if={step.resource}
+                      href={step.resource}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="resource-link"
+                    >
+                      Read the guide ↗
+                    </a>
+                    <form id="complete-form" phx-submit="complete">
+                      <input type="hidden" name="step[id]" value={step.id} />
+                      <label for="evidence">
+                        What did you build or verify?
+                      </label>
+                      <textarea
+                        id="evidence"
+                        name="step[evidence]"
+                        placeholder="A short note about your example, test, or result…"
+                        minlength="10"
+                        maxlength="600"
+                        required
+                      ></textarea>
+                      <button class="button primary" phx-disable-with="Saving…">
+                        Complete step ✓
+                      </button>
+                      <small class="self-check">
+                        Self-assessed · your evidence is saved with this step
+                      </small>
+                    </form>
+                  </div>
+                  <details :if={step.done} class="step-details">
+                    <summary>View saved evidence</summary>
+                    <p>{@profile["completed"][step.id]["evidence"]}</p>
+                  </details>
+                </div>
+              </article>
+            </div>
+            <div :if={@next == nil and @plan != []} class="completion-card">
+              <h3>A new stack, a new foundation. ✓</h3>
+              <p>
+                You’ve completed this path. Change your goal to continue; your completed work will stay with you.
+              </p>
+              <button class="button primary" phx-click="tab" phx-value-tab="profile">
+                Choose your next goal ↗
+              </button>
+            </div>
+          </section>
+          <section :if={@tab == "profile"} class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Your starting point</h2>
+                <p>A good plan starts with an honest picture.</p>
+              </div>
+            </div>
+            <form id="profile-form" class="form-stack" phx-submit="save_profile">
+              <label for="profile-name">
+                Display name<input
+                  id="profile-name"
+                  name="profile[name]"
+                  value={@profile["name"]}
+                  maxlength="60"
+                  required
+                />
+              </label>
+              <label for="experience">
+                Your experience<textarea
+                  id="experience"
+                  name="profile[experience]"
+                  maxlength="500"
+                >{@profile["experience"]}</textarea>
+              </label>
+              <label for="goal">
+                What do you want to achieve?<select
+                  id="goal"
+                  name="profile[goal]"
+                ><option
+                    :for={goal <- @goals}
+                    value={goal.id}
+                    selected={@profile["goal"] == goal.id}
+                  >{goal.name}</option></select>
+              </label>
+              <label for="hours">
+                Hours you can commit each week<input
+                  id="hours"
+                  name="profile[weekly_hours]"
+                  type="number"
+                  value={@profile["weekly_hours"]}
+                  min="1"
+                  max="40"
+                  required
+                />
+              </label>
+              <button class="button primary" phx-disable-with="Saving…">
+                Save profile & update path ↗
+              </button>
+            </form>
+            <div class="section-divider"></div>
+            <h3>Skills you bring with you</h3>
+            <p class="muted">
+              Working or advanced skills count toward your goal. Exploring skills need less practice.
+            </p>
+            <form id="skill-form" phx-submit="add_skill" class="form-stack">
+              <label for="skill-id">
+                Skill<select id="skill-id" name="skill[id]" required><option value="">Choose a skill</option><option
+                    :for={skill <- @catalog}
+                    value={skill.id}
+                  >{skill.name}</option></select>
+              </label>
+              <div class="form-row">
+                <label for="skill-level">
+                  Current level<select id="skill-level" name="skill[level]"><option
+                      :for={level <- 0..3}
+                      value={level}
+                    >{level_name(level)}</option></select>
+                </label>
+                <label for="skill-years">
+                  Years of experience<input
+                    id="skill-years"
+                    name="skill[years]"
+                    type="number"
+                    min="0"
+                    max="50"
+                    value="0"
+                    required
+                  />
+                </label>
+              </div>
+              <button class="button secondary">Add / update skill +</button>
+            </form>
+            <div class="known-skills">
+              <div :for={skill <- @profile["skills"]} class="known-skill">
+                <div>
+                  <strong>{skill["name"]}</strong><small>{level_name(skill["level"])} · {skill["years"]} years</small>
+                </div>
+                <button
+                  phx-click="remove_skill"
+                  phx-value-id={skill["id"]}
+                  aria-label={"Remove #{skill["name"]}"}
+                >
+                  ×
+                </button>
+              </div>
+              <p :if={@profile["skills"] == []} class="empty-state">
+                Your profile is a blank canvas. Add your first skill above.
+              </p>
+            </div>
+          </section>
+          <section :if={@tab == "gaps"} class="panel">
+            <div class="panel-heading">
+              <div>
+                <h2>The gap is your opportunity</h2>
+                <p>Target proficiency: working level. You can shape this list.</p>
+              </div>
+            </div>
+            <div :for={step <- Enum.reject(@plan, & &1.done)} class="gap-row">
+              <div>
+                <strong>{step.name}</strong><small>{level_name(step.level)} → Working · {step.source}</small><small :if={
+                  step.prerequisites != []
+                }>Depends on: {Enum.map_join(step.prerequisites, ", ", fn id -> case Catalog.find(id) do nil -> id; s -> s.name end end)}</small>
+              </div>
+              <button class="text-button" phx-click="exclude_gap" phx-value-id={step.id}>
+                Remove ×
+              </button>
+            </div>
+            <p :if={@plan == []} class="empty-state">
+              No gaps in your current path. Add a skill below or choose another goal.
+            </p>
+            <div :if={@profile["excluded"] != []} class="exclusion-note">
+              <strong>{length(@profile["excluded"])} skills excluded by you.</strong>
+              <p>
+                Excluding a prerequisite is an explicit override. Other steps may still depend on it.
+              </p>
+              <button class="text-button" phx-click="restore_gaps">
+                Restore excluded skills ↺
+              </button>
+            </div>
+            <div class="section-divider"></div>
+            <h3>Make the path yours</h3>
+            <form id="gap-form" phx-submit="add_gap" class="form-stack">
+              <label for="gap-id">
+                Add from the skill graph<select id="gap-id" name="gap[id]"><option value="">Choose a skill</option><option
+                    :for={skill <- @catalog}
+                    value={skill.id}
+                  >{skill.name}</option></select>
+              </label>
+              <label for="custom-skill">
+                Or add a custom skill<input
+                  id="custom-skill"
+                  name="gap[custom]"
+                  placeholder="e.g. Observability for my project"
+                  maxlength="80"
+                />
+              </label>
+              <button class="button secondary">Add to my path +</button>
+            </form>
+            <p class="fine-print">
+              The original Proxify graph is preserved. Elixir-specific nodes are labeled StackBridge extensions; custom skills are labeled separately.
+            </p>
+          </section>
+        </div>
+        <aside class="coach-column">
+          <section class="panel coach-panel">
+            <div class="coach-heading">
+              <span class="coach-icon">✳</span>
+              <div>
+                <h2>A little guidance.</h2>
+                <p>Your learning coach</p>
+              </div>
+              <span class="ai-label">AI</span>
+            </div>
+            <p class="coach-intro">
+              Make your path fit your life. Get a practical exercise, a fresh perspective, or help finding what’s missing.
+            </p>
+            <form id="coach-form" phx-submit="coach" class="form-stack">
+              <label for="coach-message">
+                What would help you move forward?<textarea
+                  id="coach-message"
+                  name="coach[message]"
+                  maxlength="1500"
+                  placeholder="I know JavaScript. Help me practice Elixir in 30-minute sessions."
+                  required
+                ></textarea>
+              </label>
+              <label for="coach-mode">
+                Coaching mode<select
+                  id="coach-mode"
+                  name="coach[mode]"
+                ><option value="live" selected={@api_ready}>Live AI coach{if not @api_ready, do: " · key needed", else: ""}</option><option
+                    value="offline"
+                    selected={not @api_ready}
+                  >Offline guide · no LLM</option><option value="failure">Simulate provider failure</option></select>
+              </label>
+              <button
+                class="button coach-button"
+                disabled={@coaching}
+                phx-disable-with="Thinking…"
+              >
+                {if @coaching, do: "Thinking…", else: "Find my next move ↗"}
+              </button>
+            </form>
+            <div :if={@coaching} class="coach-loading" role="status">
+              Connecting the dots… Your plan stays usable while the coach thinks.
+            </div>
+            <div :if={@coach} id="coach-result" class="coach-result" aria-live="polite">
+              <span class={["result-label", @coach.mode == :offline && "fallback-label"]}>
+                {@coach.status}
+              </span>
+              <p>{@coach.summary}</p>
+              <h3>Try this next</h3>
+              <p>{@coach.exercise}</p>
+              <div :if={@coach.ids != []}>
+                <h3>Suggested additions</h3>
+                <span :for={id <- @coach.ids} class="skill-chip">{Catalog.find(id).name}</span><button
+                  class="button primary"
+                  phx-click="apply_coach"
+                >Apply suggested skills +</button>
+              </div>
+            </div>
+            <div class="coach-footnote">
+              <p>
+                Live mode sends your goal, skill levels, path, and message to OpenAI. Keep secrets out of your notes.
+              </p>
+              ◇ You’re in control. Suggestions only change your path when you apply them.
+            </div>
+          </section>
+          <section class="how-card">
+            <span class="tiny-label">HOW YOUR PATH WORKS</span>
+            <div>
+              <span>01</span>
+              <p>Start with your skills and a goal.</p>
+            </div>
+            <div>
+              <span>02</span>
+              <p>Bridge the gaps, one prerequisite at a time.</p>
+            </div>
+            <div>
+              <span>03</span>
+              <p>Save evidence. Keep your progress as plans change.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <footer class="page-footer">
+        <span>Built for the journey beyond your stack.</span><span>Elixir + Phoenix LiveView ✳</span>
+      </footer>
+    </div>
+  </main>
+</div>
