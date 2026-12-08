@@ -59,6 +59,17 @@ Decisions are recorded with implementation and linked through `Decision: Dn` com
 - **Looking back:** Record final test results in docs/VALIDATION.md. Do not present an untested live call or container run as verified.
 
 ## Anything else
+### D6. Match provider output to the application's validation schema
+- **When:** day 5, December 8
+- **Area:** AI reliability
+- **Context:** After fixing key input, the live provider returned content that local validation rejected.
+- **Options considered:** Loosen parsing to accept arbitrary objects; require the provider to follow the same schema.
+- **Choice:** Strict JSON Schema with required string fields, bounded lengths, and a catalog-ID enum. Recognize truncation and refusal explicitly; increase the bounded completion budget.
+- **Why:** Prevents shape drift and invented skill IDs without weakening validation or silently changing paths.
+- **Agent's role:** Agent checked official Structured Outputs guidance, implemented the contract, and added regression tests for schema alignment, truncation, and refusal.
+- **Commits:** See `git log --grep="Decision: D6" --oneline`.
+- **Looking back:** Real-call verification is pending the restarted AI-enabled server.
+
 ### D5. Safe, actionable provider failure categories
 - **When:** day 5, December 8
 - **Area:** AI diagnostics

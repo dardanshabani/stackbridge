@@ -94,6 +94,11 @@ defmodule StackBridge.Coach do
     do:
       "OpenAI rejected the request configuration. Check the configured model's supported parameters."
 
+  defp failure_message(:truncated), do: "The AI response was cut short. Try a shorter request."
+
+  defp failure_message(:refused),
+    do: "The AI could not answer this request. Try a practical learning question."
+
   defp failure_message({:http, status}),
     do:
       "The AI endpoint returned HTTP #{status}. Check service availability and any network proxy."
@@ -114,6 +119,17 @@ defmodule StackBridge.Coach do
   defp failure_message(_), do: "The AI client could not decode the response (C02)."
 
   @doc false
+  def decode_response(
+        {:ok, %{status: 200, body: %{"choices" => [%{"finish_reason" => "length"} | _]}}}
+      ),
+      do: {:error, :truncated}
+
+  def decode_response(
+        {:ok, %{status: 200, body: %{"choices" => [%{"message" => %{"refusal" => refusal}} | _]}}}
+      )
+      when is_binary(refusal),
+      do: {:error, :refused}
+
   def decode_response(
         {:ok, %{status: 200, body: %{"choices" => [%{"message" => %{"content" => content}} | _]}}}
       ),
@@ -205,6 +221,42 @@ defmodule StackBridge.Coach do
     end
   end
 
+  @doc false
+  def response_format do
+    %{
+      type: "json_schema",
+      json_schema: %{
+        name: "learning_coach_suggestion",
+        strict: true,
+        schema: %{
+          type: "object",
+          additionalProperties: false,
+          required: ["summary", "add_skill_ids", "next_exercise"],
+          properties: %{
+            summary: %{
+              type: "string",
+              minLength: 1,
+              maxLength: 1000,
+              description: "Brief personalized advice, under 1000 characters."
+            },
+            add_skill_ids: %{
+              type: "array",
+              maxItems: 5,
+              items: %{type: "string", enum: Enum.map(Catalog.all(), & &1.id)}
+            },
+            next_exercise: %{
+              type: "string",
+              minLength: 1,
+              maxLength: 1400,
+              description:
+                "One concise exercise with measurable acceptance criteria, under 1400 characters. Return plain text, not a nested object."
+            }
+          }
+        }
+      }
+    }
+  end
+
   defp send_request(messages, key) do
     result =
       Req.post("https://api.openai.com/v1/chat/completions",
@@ -212,11 +264,11 @@ defmodule StackBridge.Coach do
         json: %{
           model: System.get_env("OPENAI_MODEL", "gpt-4.1-mini"),
           messages: messages,
-          response_format: %{type: "json_object"},
-          max_completion_tokens: 1100
+          response_format: response_format(),
+          max_completion_tokens: 2000
         },
         connect_options: [timeout: 5_000],
-        receive_timeout: 15_000,
+        receive_timeout: 30_000,
         retry: false
       )
 

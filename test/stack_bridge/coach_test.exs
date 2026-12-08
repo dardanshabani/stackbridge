@@ -2,6 +2,37 @@ defmodule StackBridge.CoachTest do
   use ExUnit.Case, async: true
   alias StackBridge.{Coach, Planner}
 
+  test "provider schema matches local validation and bounds skill IDs to the real catalog" do
+    schema = Coach.response_format().json_schema
+    assert schema.strict
+    assert schema.schema.additionalProperties == false
+    assert schema.schema.required == ["summary", "add_skill_ids", "next_exercise"]
+    assert schema.schema.properties.next_exercise.type == "string"
+    assert schema.schema.properties.next_exercise.maxLength <= 1600
+    assert schema.schema.properties.add_skill_ids.maxItems == 5
+
+    assert MapSet.new(schema.schema.properties.add_skill_ids.items.enum) ==
+             MapSet.new(StackBridge.Catalog.all(), & &1.id)
+  end
+
+  test "truncated responses and refusals are not passed through as malformed suggestions" do
+    assert Coach.decode_response(
+             {:ok,
+              %{
+                status: 200,
+                body: %{
+                  "choices" => [
+                    %{"finish_reason" => "length", "message" => %{"content" => "partial"}}
+                  ]
+                }
+              }}
+           ) == {:error, :truncated}
+
+    assert Coach.decode_response(
+             {:ok, %{status: 200, body: %{"choices" => [%{"message" => %{"refusal" => "No"}}]}}}
+           ) == {:error, :refused}
+  end
+
   test "pasted key whitespace is removed without logging or storing credentials" do
     assert Coach.normalize_key("  demo-token_abc\r\n123\t ") == "demo-token_abc123"
 
