@@ -2,6 +2,27 @@ defmodule StackBridgeWeb.WorkspaceLiveTest do
   use StackBridgeWeb.ConnCase
   import Phoenix.LiveViewTest
 
+  test "reset demo clears only this browser's saved profile", %{conn: conn} do
+    other_id = "other-reset-test-#{System.unique_integer([:positive])}"
+    other = %{StackBridge.Planner.new_profile() | "name" => "Other learner"}
+    :ok = StackBridge.Store.put(other_id, other)
+    conn = get(conn, "/")
+    {:ok, view, _} = live(conn)
+
+    view
+    |> form("#complete-form", step: %{evidence: "Verified list transformation output"})
+    |> render_submit()
+
+    view |> element("nav button[phx-value-tab=profile]") |> render_click()
+    view |> form("#skill-form", skill: %{id: "7", level: "2", years: "3"}) |> render_submit()
+    view |> element("#reset-demo") |> render_click()
+    assert has_element?(view, "#step-ext-functional.current")
+    refute has_element?(view, "#step-ext-functional.done")
+    assert StackBridge.Store.get(other_id) == other
+    {:ok, reloaded, _} = live(recycle(conn), "/")
+    assert has_element?(reloaded, "#step-ext-functional.current")
+  end
+
   test "edit goal opens the profile and focuses the goal selector, including repeated clicks", %{
     conn: conn
   } do

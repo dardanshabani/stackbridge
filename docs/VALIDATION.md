@@ -6,7 +6,7 @@ Environment: Windows, Elixir 1.18.4, Erlang/OTP 27.3. Dependencies are pinned in
 
 - `mix format --check-formatted`: passed after formatting the templates.
 - `mix compile --warnings-as-errors`: passed.
-- `mix test`: **26 tests, 0 failures** after AI diagnostics, structured-output, goal-navigation, and suggested-skill application regression tests.
+- `mix test`: **27 tests, 0 failures** after AI diagnostics, structured-output, goal-navigation, suggested-skill application, and isolated demo-reset regression tests.
 - Starter skills.json SHA-256 matches the original clone: `63BF13899B2DAC3EB9A2AD7E2C18282005BB51300B5804A92B3FD5966FB40044`.
 - Git whitespace check: passed with Windows CRLF recognized.
 

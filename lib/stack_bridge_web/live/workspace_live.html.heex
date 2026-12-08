@@ -214,6 +214,15 @@
                 <h2>Your starting point</h2>
                 <p>A good plan starts with an honest picture.</p>
               </div>
+              <button
+                id="reset-demo"
+                type="button"
+                class="text-button"
+                phx-click="reset_demo"
+                data-confirm="Reset this browser's demo profile? This clears its skills, custom additions, exclusions, and completion evidence."
+              >
+                Reset demo
+              </button>
             </div>
             <form id="profile-form" class="form-stack" phx-submit="save_profile">
               <label for="profile-name">

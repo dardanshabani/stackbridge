@@ -59,6 +59,17 @@ Decisions are recorded with implementation and linked through `Decision: Dn` com
 - **Looking back:** Record final test results in docs/VALIDATION.md. Do not present an untested live call or container run as verified.
 
 ## Anything else
+### D9. Reset only the current browser's demo profile
+- **When:** day 5, December 8
+- **Area:** demo preparation
+- **Context:** The participant requested a clean start and an exact coherent recording sequence.
+- **Options considered:** Delete the entire profile data file; reset only the current browser through its LiveView session.
+- **Choice:** Confirmed Reset demo action restores the default profile while leaving other browser profiles and server configuration intact.
+- **Why:** Supports repeatable recording without restarting the key-enabled server or clearing unrelated profiles.
+- **Agent's role:** Agent backed up local profile data, added reset/isolation/reload tests, reset the requested Chrome profile, and prepared exact dropdown choices and a PostgreSQL-focused AI prompt.
+- **Commits:** See `git log --grep="Decision: D9" --oneline`.
+- **Looking back:** Chrome now shows 0% and the default six-step path. All 27 tests pass.
+
 ### D8. Apply only new coach skills and keep the result visible
 - **When:** day 5, December 8
 - **Area:** AI review and feedback

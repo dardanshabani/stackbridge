@@ -51,6 +51,17 @@ defmodule StackBridgeWeb.WorkspaceLive do
   end
 
   @impl true
+  def handle_event("reset_demo", _params, socket) do
+    saved =
+      save(
+        socket,
+        Planner.new_profile(),
+        "Demo profile reset. Skills, additions, exclusions, and completion evidence are cleared."
+      )
+
+    {:noreply, assign(saved, tab: "path")}
+  end
+
   def handle_event("edit_goal", _params, socket) do
     {:noreply, socket |> assign(tab: "profile", error: nil) |> push_event("focus-goal", %{})}
   end
