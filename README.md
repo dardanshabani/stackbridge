@@ -94,4 +94,4 @@ This is a local, single-node demo. No authentication, account recovery, multi-no
 - [Three-minute demo script](docs/DEMO.md), [submission draft](docs/SUBMISSION.md), and [Elixir walkthrough](docs/ELIXIR_GUIDE.md).
 - [Original challenge requirements](docs/CHALLENGE.md) and `STACK_TIERS.md` retained for traceability.
 
-The public repository is [dardanshabani/stackbridge](https://github.com/dardanshabani/stackbridge). Preserve its history, record and host the demo, and submit the repository/video links through your challenge dashboard by **December 9, 2026, 09:00 CET**. A successful live AI call and hosted video are still required before submission. See [API setup](docs/API_SETUP.md) for the hidden key prompt.
+The public repository is [dardanshabani/stackbridge](https://github.com/dardanshabani/stackbridge). Preserve its history, record and host the demo, and submit the repository/video links through your challenge dashboard by **December 9, 2026, 09:00 CET**. A real live AI call was verified on December 8; the final hosted screen recording is still required. See [API setup](docs/API_SETUP.md) for key input options.

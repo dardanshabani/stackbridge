@@ -1,4 +1,4 @@
-# Validation record — December 7, 2026
+# Validation record — updated December 8, 2026
 
 ## Automated checks
 
@@ -6,7 +6,7 @@ Environment: Windows, Elixir 1.18.4, Erlang/OTP 27.3. Dependencies are pinned in
 
 - `mix format --check-formatted`: passed after formatting the templates.
 - `mix compile --warnings-as-errors`: passed.
-- `mix test`: **18 tests, 0 failures**.
+- `mix test`: **23 tests, 0 failures** after AI diagnostics and structured-output regression tests.
 - Starter skills.json SHA-256 matches the original clone: `63BF13899B2DAC3EB9A2AD7E2C18282005BB51300B5804A92B3FD5966FB40044`.
 - Git whitespace check: passed with Windows CRLF recognized.
 
@@ -26,7 +26,7 @@ Checked in the in-app Chromium browser against the running local Phoenix server:
 
 ## Still to verify
 
-- A real OpenAI API call: pending participant billing/key setup. Provider success parsing is exercised through injected test responses, not a paid external call.
+- A real OpenAI API call was verified on December 8 through the browser against the participant's AI-enabled server. It returned personalized pattern-matching exercises, acceptance criteria, and catalog-valid skill suggestions with the explicit Live AI response label. The key was entered locally by the participant and was not read or displayed by the agent.
 - Docker image: provided but not run; local Docker Engine is unavailable.
 - Linux CI: workflow provided; results become available after publication/push.
 - Narrow/mobile layout: CSS breakpoints included; not yet visually checked at a mobile viewport.

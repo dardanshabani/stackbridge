@@ -68,7 +68,7 @@ Decisions are recorded with implementation and linked through `Decision: Dn` com
 - **Why:** Prevents shape drift and invented skill IDs without weakening validation or silently changing paths.
 - **Agent's role:** Agent checked official Structured Outputs guidance, implemented the contract, and added regression tests for schema alignment, truncation, and refusal.
 - **Commits:** See `git log --grep="Decision: D6" --oneline`.
-- **Looking back:** Real-call verification is pending the restarted AI-enabled server.
+- **Looking back:** Verified a real browser-to-provider response on December 8: personalized exercise, acceptance criteria, and valid skill additions. All 23 tests pass.
 
 ### D5. Safe, actionable provider failure categories
 - **When:** day 5, December 8

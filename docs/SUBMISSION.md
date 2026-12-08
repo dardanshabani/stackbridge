@@ -26,7 +26,7 @@ Pending recording and upload. Must show all five core capabilities, including a 
 
 ## Before submitting
 - Repository published; preserve the current unsquashed history.
-- Test a real live-AI response using an environment-supplied key.
+- Real live-AI response verified on December 8 using the participant's environment-supplied key; include it in the final recording.
 - Record and host the screen recording (maximum 3 minutes).
 - Review agent records; this repo includes a sanitized work summary, not a raw Codex session export. Add a sanitized raw export if available.
 - Fill in the repository and demo links, then submit from the dashboard before December 9, 2026, 09:00 CET.
