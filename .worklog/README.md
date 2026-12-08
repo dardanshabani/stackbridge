@@ -59,6 +59,17 @@ Decisions are recorded with implementation and linked through `Decision: Dn` com
 - **Looking back:** Record final test results in docs/VALIDATION.md. Do not present an untested live call or container run as verified.
 
 ## Anything else
+### D5. Safe, actionable provider failure categories
+- **When:** day 5, December 8
+- **Area:** AI diagnostics
+- **Context:** A real demo request produced only a generic unavailable message, obscuring the next action.
+- **Options considered:** Display raw provider errors; show a fixed allowlist of safe categories.
+- **Choice:** Classify quota, authentication, model access, request rejection, rate limits, upstream HTTP errors, and connection/TLS failures without echoing provider details or credentials.
+- **Why:** Learners can identify configuration issues while their plan remains unchanged and secrets stay out of error messages.
+- **Agent's role:** Agent observed the failing live request, verified keyless HTTPS connectivity, added categories and regression tests. A successful authenticated call remains pending.
+- **Commits:** See `git log --grep="Decision: D5" --oneline`.
+- **Looking back:** Restart the participant's AI-enabled process before confirming the live error category.
+
 - Hours and proficiency are estimates and self-assessments, not proof of mastery.
 - Starter parent relationships are treated as learning prerequisites; that is a deliberately simplified taxonomy model.
 - Local demo only: no account recovery, cross-device sync, or concurrent-edit conflict resolution.

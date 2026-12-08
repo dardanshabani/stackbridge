@@ -37,6 +37,9 @@ defmodule StackBridge.Coach do
                 )
             end
 
+          {:error, reason} ->
+            fallback(profile, failure_message(reason) <> " Your saved plan is unchanged.")
+
           _ ->
             fallback(
               profile,
@@ -66,6 +69,64 @@ defmodule StackBridge.Coach do
   end
 
   def validate(_), do: {:error, :invalid_suggestion}
+
+  defp failure_message(:quota),
+    do: "OpenAI API credit or quota is unavailable. Check billing for the key's project."
+
+  defp failure_message(:authentication),
+    do: "OpenAI rejected the API key. Check the key and its project permissions."
+
+  defp failure_message(:model_access),
+    do:
+      "The configured AI model is unavailable to this project. Check OPENAI_MODEL and model access."
+
+  defp failure_message(:rate_limit),
+    do: "OpenAI is rate limiting requests. Wait briefly before trying again."
+
+  defp failure_message(:request_rejected),
+    do:
+      "OpenAI rejected the request configuration. Check the configured model's supported parameters."
+
+  defp failure_message({:http, status}),
+    do:
+      "The AI endpoint returned HTTP #{status}. Check service availability and any network proxy."
+
+  defp failure_message(:network),
+    do: "The server could not connect to OpenAI. Check the connection, DNS, or proxy."
+
+  defp failure_message(:tls),
+    do:
+      "The server could not verify the AI endpoint's TLS connection. Check its certificate configuration."
+
+  defp failure_message(_), do: "The AI service is unavailable or timed out."
+
+  @doc false
+  def decode_response(
+        {:ok, %{status: 200, body: %{"choices" => [%{"message" => %{"content" => content}} | _]}}}
+      ),
+      do: {:ok, content}
+
+  def decode_response({:ok, %{status: status, body: body}}) do
+    code = if is_map(body) and is_map(body["error"]), do: body["error"]["code"], else: nil
+
+    cond do
+      code == "insufficient_quota" -> {:error, :quota}
+      status == 401 -> {:error, :authentication}
+      status in [403, 404] -> {:error, :model_access}
+      status == 429 -> {:error, :rate_limit}
+      status == 400 -> {:error, :request_rejected}
+      true -> {:error, {:http, status}}
+    end
+  end
+
+  def decode_response({:error, %Req.TransportError{reason: reason}}) do
+    case reason do
+      {:tls_alert, _} -> {:error, :tls}
+      _ -> {:error, :network}
+    end
+  end
+
+  def decode_response(_), do: {:error, :provider_unavailable}
 
   defp fallback(profile, status) do
     step = Planner.next(Planner.plan(profile))
@@ -122,12 +183,6 @@ defmodule StackBridge.Coach do
         retry: false
       )
 
-    case result do
-      {:ok, %{status: 200, body: %{"choices" => [%{"message" => %{"content" => content}} | _]}}} ->
-        {:ok, content}
-
-      _ ->
-        {:error, :provider_unavailable}
-    end
+    decode_response(result)
   end
 end

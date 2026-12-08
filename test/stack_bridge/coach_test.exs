@@ -2,6 +2,43 @@ defmodule StackBridge.CoachTest do
   use ExUnit.Case, async: true
   alias StackBridge.{Coach, Planner}
 
+  test "connection and upstream failures have safe categories" do
+    assert Coach.decode_response({:ok, %{status: 502, body: "proxy response"}}) ==
+             {:error, {:http, 502}}
+
+    assert Coach.decode_response({:error, %Req.TransportError{reason: :nxdomain}}) ==
+             {:error, :network}
+
+    assert Coach.decode_response({:error, %Req.TransportError{reason: {:tls_alert, :unknown_ca}}}) ==
+             {:error, :tls}
+  end
+
+  test "safe failure categories explain billing and authentication without echoing provider details" do
+    assert Coach.decode_response(
+             {:ok,
+              %{
+                status: 429,
+                body: %{
+                  "error" => %{
+                    "code" => "insufficient_quota",
+                    "message" => "private provider detail"
+                  }
+                }
+              }}
+           ) == {:error, :quota}
+
+    assert Coach.decode_response({:ok, %{status: 401, body: %{}}}) == {:error, :authentication}
+    assert Coach.decode_response({:ok, %{status: 404, body: %{}}}) == {:error, :model_access}
+    assert Coach.decode_response({:ok, %{status: 429, body: %{}}}) == {:error, :rate_limit}
+    assert Coach.decode_response({:ok, %{status: 400, body: %{}}}) == {:error, :request_rejected}
+
+    result =
+      Coach.advise(Planner.new_profile(), "help", "live", transport: fn _ -> {:error, :quota} end)
+
+    assert result.status =~ "credit or quota"
+    refute result.status =~ "private provider detail"
+  end
+
   test "valid provider response is bounded to catalog IDs" do
     result =
       Coach.advise(Planner.new_profile(), "Short sessions", "live",
