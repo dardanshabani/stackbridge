@@ -68,7 +68,7 @@ Decisions are recorded with implementation and linked through `Decision: Dn` com
 - **Why:** Learners can identify configuration issues while their plan remains unchanged and secrets stay out of error messages.
 - **Agent's role:** Agent observed the failing live request, verified keyless HTTPS connectivity, added categories and regression tests. A successful authenticated call remains pending.
 - **Commits:** See `git log --grep="Decision: D5" --oneline`.
-- **Looking back:** Restart the participant's AI-enabled process before confirming the live error category.
+- **Looking back:** Live diagnosis identified HTTP/1 invalid_header_value. Whitespace normalization and key-format validation now prevent malformed authorization headers. The loaded key still fails character validation; participant must re-enter a clean key. No key was read or displayed by the agent.
 
 - Hours and proficiency are estimates and self-assessments, not proof of mastery.
 - Starter parent relationships are treated as learning prerequisites; that is a deliberately simplified taxonomy model.

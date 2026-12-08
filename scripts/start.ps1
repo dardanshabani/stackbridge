@@ -11,8 +11,12 @@ if (-not (Get-Command mix.bat -ErrorAction SilentlyContinue)) {
 if ($WithAI) {
     $secureKey = Read-Host 'OpenAI API key (hidden; kept in this process only)' -AsSecureString
     $keyPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureKey)
-    try { $env:OPENAI_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($keyPointer) }
+    try { $env:OPENAI_API_KEY = ([Runtime.InteropServices.Marshal]::PtrToStringBSTR($keyPointer) -replace '\s+', '') }
     finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($keyPointer) }
+    if ($env:OPENAI_API_KEY -notmatch '^[A-Za-z0-9_-]+$') {
+        Remove-Item Env:OPENAI_API_KEY -ErrorAction SilentlyContinue
+        throw 'The pasted key contains invalid characters. Copy only the secret key text, without quotes, labels, or hidden control characters, and run the launcher again.'
+    }
 }
 Push-Location $projectRoot
 try {

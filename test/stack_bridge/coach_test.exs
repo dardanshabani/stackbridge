@@ -2,7 +2,19 @@ defmodule StackBridge.CoachTest do
   use ExUnit.Case, async: true
   alias StackBridge.{Coach, Planner}
 
+  test "pasted key whitespace is removed without logging or storing credentials" do
+    assert Coach.normalize_key("  demo-token_abc\r\n123\t ") == "demo-token_abc123"
+
+    assert Coach.decode_response(
+             {:error,
+              %Req.HTTPError{protocol: :http1, reason: {:invalid_header_value, "private header"}}}
+           ) == {:error, {:protocol_error, :http1, :invalid_header_value}}
+  end
+
   test "connection and upstream failures have safe categories" do
+    assert Coach.decode_response({:error, %RuntimeError{message: "private detail"}}) ==
+             {:error, {:client_error, RuntimeError}}
+
     assert Coach.decode_response({:ok, %{status: 502, body: "proxy response"}}) ==
              {:error, {:http, 502}}
 

@@ -2,7 +2,10 @@ defmodule StackBridge.Coach do
   @moduledoc "Bounded LLM coaching. Invalid responses and failures never replace the user's plan."
   alias StackBridge.{Catalog, Planner}
 
-  def configured?, do: System.get_env("OPENAI_API_KEY", "") != ""
+  def configured?, do: normalize_key(System.get_env("OPENAI_API_KEY", "")) != ""
+
+  @doc false
+  def normalize_key(key), do: key |> String.trim() |> String.replace(~r/\s+/u, "")
 
   def advise(profile, request, mode, opts \\ []) do
     cond do
@@ -43,15 +46,15 @@ defmodule StackBridge.Coach do
           _ ->
             fallback(
               profile,
-              "The AI service is unavailable or timed out. Your saved plan is unchanged."
+              "The AI client returned an unsupported result (C02). Your saved plan is unchanged."
             )
         end
     end
   rescue
-    _ ->
+    error ->
       fallback(
         profile,
-        "The AI service could not complete the request. Your saved plan is unchanged."
+        "The AI request failed inside the client (#{inspect(error.__struct__)}; C02). Your saved plan is unchanged."
       )
   end
 
@@ -76,6 +79,10 @@ defmodule StackBridge.Coach do
   defp failure_message(:authentication),
     do: "OpenAI rejected the API key. Check the key and its project permissions."
 
+  defp failure_message(:invalid_key_format),
+    do:
+      "The API key contains invalid pasted characters. Copy the key again and enter it through the hidden prompt."
+
   defp failure_message(:model_access),
     do:
       "The configured AI model is unavailable to this project. Check OPENAI_MODEL and model access."
@@ -98,7 +105,13 @@ defmodule StackBridge.Coach do
     do:
       "The server could not verify the AI endpoint's TLS connection. Check its certificate configuration."
 
-  defp failure_message(_), do: "The AI service is unavailable or timed out."
+  defp failure_message({:client_error, type}),
+    do: "The AI HTTP client failed (#{inspect(type)}; C02)."
+
+  defp failure_message({:protocol_error, protocol, kind}),
+    do: "The AI connection hit a protocol error (#{protocol}: #{kind})."
+
+  defp failure_message(_), do: "The AI client could not decode the response (C02)."
 
   @doc false
   def decode_response(
@@ -125,6 +138,20 @@ defmodule StackBridge.Coach do
       _ -> {:error, :network}
     end
   end
+
+  def decode_response({:error, %Req.HTTPError{protocol: protocol, reason: reason}}) do
+    kind =
+      case reason do
+        atom when is_atom(atom) -> atom
+        {atom, _} when is_atom(atom) -> atom
+        {atom, _, _} when is_atom(atom) -> atom
+        _ -> :unknown
+      end
+
+    {:error, {:protocol_error, protocol, kind}}
+  end
+
+  def decode_response({:error, %{__struct__: type}}), do: {:error, {:client_error, type}}
 
   def decode_response(_), do: {:error, :provider_unavailable}
 
@@ -169,9 +196,19 @@ defmodule StackBridge.Coach do
   end
 
   defp request_model(messages) do
+    key = normalize_key(System.get_env("OPENAI_API_KEY", ""))
+
+    if Regex.match?(~r/\A[A-Za-z0-9_-]+\z/, key) do
+      send_request(messages, key)
+    else
+      {:error, :invalid_key_format}
+    end
+  end
+
+  defp send_request(messages, key) do
     result =
       Req.post("https://api.openai.com/v1/chat/completions",
-        auth: {:bearer, System.get_env("OPENAI_API_KEY")},
+        auth: {:bearer, key},
         json: %{
           model: System.get_env("OPENAI_MODEL", "gpt-4.1-mini"),
           messages: messages,

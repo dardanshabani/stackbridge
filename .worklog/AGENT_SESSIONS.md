@@ -21,3 +21,4 @@ No client code or client data is used. Example profiles are fictional.
 - Participant requested help creating API access. Agent supplied official billing/key guidance and a hidden key prompt; no live paid call has been made.
 - Participant explicitly approved publishing the project and history to their public StackBridge repository. Local profiles and credentials are excluded.
 - Published the repository with its original commits. During final review, fixed custom-gap restoration so restoring exclusions also restores custom skills, and extended the LiveView test to cover it.
+- December 8: A live recording attempt demonstrated the main flows and fallback, but real AI verification failed. Safe diagnostics isolated Req.HTTPError / HTTP1 invalid_header_value. Added whitespace normalization and key-format rejection; the participant must provide a clean key locally. No credential contents were inspected, logged, or committed.
