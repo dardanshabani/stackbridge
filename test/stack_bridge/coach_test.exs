@@ -2,6 +2,37 @@ defmodule StackBridge.CoachTest do
   use ExUnit.Case, async: true
   alias StackBridge.{Coach, Planner}
 
+  test "covered suggestions are not offered as additions and do not create redundant revisions" do
+    profile = %{
+      Planner.new_profile()
+      | "skills" => [%{"id" => "92", "name" => "SQL", "level" => 2, "years" => 1}]
+    }
+
+    assert Coach.actionable_ids(profile, ["ext-elixir", "92"]) == []
+    assert {:unchanged, message} = Coach.apply_suggestion(profile, ["ext-elixir", "92"])
+    assert message =~ "already covered"
+    assert profile["revision"] == 1
+  end
+
+  test "new suggestions add path steps, restore exclusions, and retain completion evidence" do
+    {:ok, profile} =
+      Planner.complete(
+        Planner.new_profile(),
+        "ext-functional",
+        "Verified immutable input and output"
+      )
+
+    profile = %{profile | "excluded" => ["92"]}
+    assert {:ok, updated, message} = Coach.apply_suggestion(profile, ["92", "92", "ext-elixir"])
+    assert Enum.any?(Planner.plan(updated), &(&1.id == "92"))
+    assert updated["extra"] == [%{"id" => "92", "name" => "SQL"}]
+    assert updated["completed"] == profile["completed"]
+    assert updated["revision"] == 2
+    assert message =~ "Added to your learning path: SQL"
+    assert message =~ "1 added"
+    assert {:unchanged, _} = Coach.apply_suggestion(updated, ["92"])
+  end
+
   test "provider schema matches local validation and bounds skill IDs to the real catalog" do
     schema = Coach.response_format().json_schema
     assert schema.strict

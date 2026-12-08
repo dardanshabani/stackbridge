@@ -6,7 +6,7 @@ Environment: Windows, Elixir 1.18.4, Erlang/OTP 27.3. Dependencies are pinned in
 
 - `mix format --check-formatted`: passed after formatting the templates.
 - `mix compile --warnings-as-errors`: passed.
-- `mix test`: **24 tests, 0 failures** after AI diagnostics, structured-output, and goal-navigation regression tests.
+- `mix test`: **26 tests, 0 failures** after AI diagnostics, structured-output, goal-navigation, and suggested-skill application regression tests.
 - Starter skills.json SHA-256 matches the original clone: `63BF13899B2DAC3EB9A2AD7E2C18282005BB51300B5804A92B3FD5966FB40044`.
 - Git whitespace check: passed with Windows CRLF recognized.
 
@@ -24,6 +24,7 @@ Checked in the in-app Chromium browser against the running local Phoenix server:
 - Simulated provider failure displayed a clearly labeled offline guide; the path remained usable.
 - Reload preserved profile, selected goal, and completed evidence.
 - Edit your goal opens the profile, scrolls to the goal dropdown, and focuses it. Verified in a separate browser tab on December 8.
+- A live PostgreSQL/Ecto coach suggestion was applied in a separate test tab. The path gained PostgreSQL, Ecto, and the missing SQL prerequisite, and inline feedback named the additions. Already-covered Elixir was labeled separately rather than offered as a new addition.
 
 ## Still to verify
 

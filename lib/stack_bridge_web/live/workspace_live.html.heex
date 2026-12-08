@@ -418,6 +418,21 @@
                   phx-click="apply_coach"
                 >Apply suggested skills +</button>
               </div>
+              <p :if={Map.get(@coach, :covered_ids, []) != []} class="fine-print">
+                Already covered by your path or profile: {Enum.map_join(
+                  @coach.covered_ids,
+                  ", ",
+                  &Catalog.find(&1).name
+                )}.
+              </p>
+              <p
+                :if={Map.get(@coach, :application_message)}
+                id="coach-application-result"
+                class="notice"
+                role="status"
+              >
+                {@coach.application_message}
+              </p>
             </div>
             <div class="coach-footnote">
               <p>

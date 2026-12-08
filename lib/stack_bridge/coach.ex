@@ -30,7 +30,9 @@ defmodule StackBridge.Coach do
               {:ok, suggestion} ->
                 Map.merge(suggestion, %{
                   mode: :live,
-                  status: "Live AI response · review before applying"
+                  status: "Live AI response · review before applying",
+                  ids: actionable_ids(profile, suggestion.ids),
+                  covered_ids: suggestion.ids -- actionable_ids(profile, suggestion.ids)
                 })
 
               {:error, _} ->
@@ -72,6 +74,46 @@ defmodule StackBridge.Coach do
   end
 
   def validate(_), do: {:error, :invalid_suggestion}
+
+  def actionable_ids(profile, ids) do
+    covered =
+      MapSet.new(
+        (Enum.map(Planner.plan(profile), & &1.id) ++
+           Map.keys(profile["completed"]) ++ Enum.filter(profile["skills"], &(&1["level"] >= 2)))
+        |> Enum.map(fn
+          %{"id" => id} -> id
+          id -> id
+        end)
+      )
+
+    ids
+    |> Enum.uniq()
+    |> Enum.filter(&(Catalog.find(&1) != nil and not MapSet.member?(covered, &1)))
+  end
+
+  def apply_suggestion(profile, ids) do
+    case actionable_ids(profile, ids) do
+      [] ->
+        {:unchanged,
+         "These skills are already covered by your path or profile. No changes were needed."}
+
+      additions ->
+        extra =
+          Enum.map(additions, fn id ->
+            skill = Catalog.find(id)
+            %{"id" => id, "name" => skill.name}
+          end)
+
+        {updated, summary} =
+          Planner.replan(profile, %{
+            "extra" => Enum.uniq_by(profile["extra"] ++ extra, & &1["id"]),
+            "excluded" => profile["excluded"] -- additions
+          })
+
+        names = Enum.map_join(extra, ", ", & &1["name"])
+        {:ok, updated, "Added to your learning path: #{names}. #{summary}"}
+    end
+  end
 
   defp failure_message(:quota),
     do: "OpenAI API credit or quota is unavailable. Check billing for the key's project."

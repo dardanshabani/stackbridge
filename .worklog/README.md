@@ -59,6 +59,17 @@ Decisions are recorded with implementation and linked through `Decision: Dn` com
 - **Looking back:** Record final test results in docs/VALIDATION.md. Do not present an untested live call or container run as verified.
 
 ## Anything else
+### D8. Apply only new coach skills and keep the result visible
+- **When:** day 5, December 8
+- **Area:** AI review and feedback
+- **Context:** Suggestions could name skills already in the path, causing zero additions and a confirmation above the viewport.
+- **Options considered:** Keep duplicate suggestions; filter covered skills and show application feedback inline.
+- **Choice:** Filter current-path, completed, and working-level skills before offering additions. Recheck on apply, avoid redundant revisions, preserve the advice, and show named additions plus the revision summary beside it.
+- **Why:** Makes actual effects visible and explains when no changes are necessary.
+- **Agent's role:** Agent added regression tests and verified a live PostgreSQL/Ecto suggestion was applied with the expected path nodes and inline feedback in a separate browser tab.
+- **Commits:** See `git log --grep="Decision: D8" --oneline`.
+- **Looking back:** Real browser verification showed PostgreSQL and Ecto added with their prerequisite. All 26 tests pass.
+
 ### D7. Make goal editing visibly navigate to the selector
 - **When:** day 5, December 8
 - **Area:** interaction

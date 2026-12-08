@@ -180,21 +180,27 @@ defmodule StackBridgeWeb.WorkspaceLive do
   def handle_event("apply_coach", _, socket) do
     case socket.assigns.coach do
       %{mode: :live, ids: ids} when ids != [] ->
-        profile = socket.assigns.profile
+        suggestion = socket.assigns.coach
 
-        extra =
-          Enum.map(ids, fn id ->
-            s = Catalog.find(id)
-            %{"id" => s.id, "name" => s.name}
-          end)
+        case Coach.apply_suggestion(socket.assigns.profile, ids) do
+          {:unchanged, message} ->
+            {:noreply,
+             assign(socket,
+               coach: suggestion |> Map.put(:ids, []) |> Map.put(:application_message, message)
+             )}
 
-        {profile, summary} =
-          Planner.replan(profile, %{
-            "extra" => Enum.uniq_by(profile["extra"] ++ extra, & &1["id"]),
-            "excluded" => profile["excluded"] -- ids
-          })
+          {:ok, profile, message} ->
+            saved = save(socket, profile, message)
 
-        {:noreply, save(socket, profile, "Coach suggestions applied. " <> summary)}
+            if saved.assigns.error do
+              {:noreply, saved}
+            else
+              {:noreply,
+               assign(saved,
+                 coach: suggestion |> Map.put(:ids, []) |> Map.put(:application_message, message)
+               )}
+            end
+        end
 
       _ ->
         {:noreply, socket}
