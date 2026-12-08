@@ -59,6 +59,17 @@ Decisions are recorded with implementation and linked through `Decision: Dn` com
 - **Looking back:** Record final test results in docs/VALIDATION.md. Do not present an untested live call or container run as verified.
 
 ## Anything else
+### D7. Make goal editing visibly navigate to the selector
+- **When:** day 5, December 8
+- **Area:** interaction
+- **Context:** Edit your goal switched tabs below the banner without bringing the selector into view, making it appear unresponsive.
+- **Options considered:** Leave navigation as a tab switch; scroll and focus the existing goal field.
+- **Choice:** Dedicated edit-goal event opens the profile and dispatches a client event after the DOM patch to scroll and focus the selector.
+- **Why:** Makes the expected next action visible without duplicating goal state in a modal.
+- **Agent's role:** Agent reproduced tab behavior in a separate test tab, added a regression test, and verified focused selector visibility in the browser.
+- **Commits:** See `git log --grep="Decision: D7" --oneline`.
+- **Looking back:** Verified the selector is focused and visible. All 24 tests pass.
+
 ### D6. Match provider output to the application's validation schema
 - **When:** day 5, December 8
 - **Area:** AI reliability

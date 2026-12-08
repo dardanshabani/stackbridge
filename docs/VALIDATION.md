@@ -6,7 +6,7 @@ Environment: Windows, Elixir 1.18.4, Erlang/OTP 27.3. Dependencies are pinned in
 
 - `mix format --check-formatted`: passed after formatting the templates.
 - `mix compile --warnings-as-errors`: passed.
-- `mix test`: **23 tests, 0 failures** after AI diagnostics and structured-output regression tests.
+- `mix test`: **24 tests, 0 failures** after AI diagnostics, structured-output, and goal-navigation regression tests.
 - Starter skills.json SHA-256 matches the original clone: `63BF13899B2DAC3EB9A2AD7E2C18282005BB51300B5804A92B3FD5966FB40044`.
 - Git whitespace check: passed with Windows CRLF recognized.
 
@@ -23,6 +23,7 @@ Checked in the in-app Chromium browser against the running local Phoenix server:
 - Gap analysis showed the original SQL node and labeled StackBridge extensions.
 - Simulated provider failure displayed a clearly labeled offline guide; the path remained usable.
 - Reload preserved profile, selected goal, and completed evidence.
+- Edit your goal opens the profile, scrolls to the goal dropdown, and focuses it. Verified in a separate browser tab on December 8.
 
 ## Still to verify
 

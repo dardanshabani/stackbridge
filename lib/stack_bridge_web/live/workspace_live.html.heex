@@ -70,7 +70,7 @@
           <span class="pill">{@goal.kind} goal</span>
           <h2>{@goal.name}</h2>
           <p>A clear route from where you are to what you want to build.</p>
-          <button class="text-button" phx-click="tab" phx-value-tab="profile">
+          <button id="edit-goal" class="text-button" phx-click="edit_goal">
             Edit your goal ↗
           </button>
         </div>
@@ -203,7 +203,7 @@
               <p>
                 You’ve completed this path. Change your goal to continue; your completed work will stay with you.
               </p>
-              <button class="button primary" phx-click="tab" phx-value-tab="profile">
+              <button class="button primary" phx-click="edit_goal">
                 Choose your next goal ↗
               </button>
             </div>

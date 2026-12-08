@@ -51,6 +51,10 @@ defmodule StackBridgeWeb.WorkspaceLive do
   end
 
   @impl true
+  def handle_event("edit_goal", _params, socket) do
+    {:noreply, socket |> assign(tab: "profile", error: nil) |> push_event("focus-goal", %{})}
+  end
+
   def handle_event("tab", %{"tab" => tab}, socket) when tab in ["path", "profile", "gaps"],
     do: {:noreply, assign(socket, tab: tab, error: nil)}
 

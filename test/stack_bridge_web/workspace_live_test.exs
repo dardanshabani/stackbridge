@@ -2,6 +2,18 @@ defmodule StackBridgeWeb.WorkspaceLiveTest do
   use StackBridgeWeb.ConnCase
   import Phoenix.LiveViewTest
 
+  test "edit goal opens the profile and focuses the goal selector, including repeated clicks", %{
+    conn: conn
+  } do
+    {:ok, view, _} = live(conn, "/")
+    refute has_element?(view, "#profile-form")
+    view |> element("#edit-goal") |> render_click()
+    assert has_element?(view, "#profile-form #goal")
+    assert_push_event(view, "focus-goal", %{})
+    view |> element("#edit-goal") |> render_click()
+    assert_push_event(view, "focus-goal", %{})
+  end
+
   test "profile, skill gaps, completion, goal change, and reload", %{conn: conn} do
     {:ok, view, _} = live(conn, "/")
     view |> element("nav button[phx-value-tab=profile]") |> render_click()
